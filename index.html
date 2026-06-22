@@ -37,23 +37,44 @@
     font-size: 14px;
     font-weight: 500;
   }
-  .nav-links a {
+  .nav-links {
     font-size: 14px;
     text-transform: uppercase;
     letter-spacing: 0.04em;
-    text-decoration: none;
+    text-decoration: none !important;
     color: #000;
-    opacity: 0.75;
-    transition: opacity 0.2s;
+    opacity: 0.6;
+    transition: opacity 0.2s ease;
+    display: inline-flex;
+    align-items: center;
   }
-  .nav-links a:hover { opacity: 1; }
+
+  .nav-links::before {
+    content: "";
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin-right: 8px;
+    background: #000;
+    border-radius: 50px;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+
+  .nav-links:hover {
+  opacity: 1;
+  }
+
+  .nav-links:hover::before {
+    opacity: 1;
+  }
 
   /* ── INTRO ── */
   .intro {
     padding: 36px 40px 44px;
     max-width: 100%;
-    font-size: 17px;
-    line-height: 1.55;
+    font-size: 18px;
+    line-height: 1.5;
     color: rgba(0,0,0,0.78);
   }
 
@@ -66,46 +87,59 @@
     color: rgba(0,0,0,0.4);
   }
 
-  /* ── MASONRY GRID ── */
+  /* ── STRICT GRID ── */
   .gallery-section {
     padding: 0 40px 60px;
   }
-  .masonry {
-    columns: 4;
-    column-gap: 16px;
+  
+  .grid-layout {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+    align-items: start;
   }
-  @media (max-width: 1100px) { .masonry { columns: 3; } }
-  @media (max-width: 760px)  { .masonry { columns: 2; } }
-  @media (max-width: 480px)  { .masonry { columns: 1; } }
+
+  /* Structural Column definitions to force strict alignment stack */
+  .grid-col {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  /* Double miniature nested side-by-side array wrapper */
+  .mini-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    width: 100%;
+  }
 
   .gallery-item {
-    break-inside: avoid;
-    margin-bottom: 16px;
+    width: 100%;
     cursor: pointer;
   }
-  .gallery-item:last-child { margin-bottom: 0; }
 
   .img-wrap {
     overflow: hidden;
     background: #f0efec;
     position: relative;
+    width: 100%;
   }
   .img-wrap img {
     width: 100%;
     height: 100%;
     object-fit: cover;
     display: block;
-    transition: transform 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94),
-                opacity 0.3s ease;
+    transition: transform 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94), opacity 0.3s ease;
   }
   .gallery-item:hover .img-wrap img {
-    transform: scale(1.04);
+    transform: scale(1.10);
     opacity: 0.9;
   }
 
   .caption {
     padding: 10px 0 0;
-    font-size: 15px;
+    font-size: 14px;
     line-height: 1.4;
     color: #000;
   }
@@ -122,22 +156,66 @@
   /* ── TEXT SECTION ── */
   .text-section {
     display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
-    gap: 48px;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 20px;
     padding: 0 40px 60px;
   }
   .text-section h2 {
     font-size: 17px;
     font-weight: 700;
     line-height: 1.4;
+    grid-column: 1 / 2;
   }
   .text-section .body-text {
+    max-width: 300px;
     font-size: 16px;
-    line-height: 1.6;
+    line-height: 1.5;
     color: rgba(0,0,0,0.72);
-    grid-column: 2 / 4;
+    grid-column: 3 / 6;
   }
   .text-section .body-text p + p { margin-top: 12px; }
+
+  /* ── FOUR PORTRAIT STRAIGHT LINE GALLERY ── */
+  .tech-gallery {
+    padding: 0 40px 80px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+  }
+
+  @media (max-width: 900px) {
+  .grid-layout {
+    grid-template-columns: repeat(1, 1fr);
+  }
+  
+  .img-wrap {
+    height: auto !important;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+  }
+  
+  .mini-row {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .text-section {
+    grid-template-columns: 1fr;
+  }
+  .text-section h2 {
+    grid-column: 1 / -1;
+    margin-bottom: 16px;
+  }
+  .text-section .body-text {
+    grid-column: 1 / -1;
+  }
+  .tech-gallery {
+    grid-template-columns: repeat(1, 1fr);
+  }
+  .text-section .body-text {
+    max-width: 100%;
+  }
+}
 
   /* ── LIGHTBOX ── */
   .lightbox {
@@ -207,7 +285,6 @@
     letter-spacing: 0.06em;
   }
 
-  /* Close */
   .lb-close {
     position: fixed;
     top: 28px;
@@ -229,7 +306,6 @@
   .lb-close:hover { color: #fff; }
   .lb-close svg { width: 18px; height: 18px; }
 
-  /* Prev / Next */
   .lb-nav {
     position: fixed;
     top: 50%;
@@ -253,7 +329,6 @@
   .lb-nav svg { width: 18px; height: 18px; }
   .lb-nav:disabled { opacity: 0.25; cursor: default; }
 
-  /* Keyboard hint */
   .lb-hint {
     position: fixed;
     bottom: 24px;
@@ -290,14 +365,70 @@
 
 <!-- GALLERY SECTION 1 -->
 <section class="gallery-section">
-  <div class="masonry" id="gallery"></div>
+  <div class="grid-layout">
+    <!-- Col 1: All Green + Nature -->
+    <div class="grid-col">
+       <div class="gallery-item" onclick="openLightbox(0)">
+          <div class="img-wrap" style="height: 290px;"><img src="/Images/All green.png" alt="All green"></div>
+          <div class="caption"><span class="title">All green</span> <span class="year">- 2024</span></div>
+       </div>
+       <div class="gallery-item" onclick="openLightbox(1)">
+          <div class="img-wrap" style="height: 190px;"><img src="/Images/Nature.png" alt="Nature"></div>
+          <div class="caption"><span class="title">Nature</span> <span class="year">- 2020</span></div>
+       </div>
+    </div>
+
+    <!-- Col 2: Garden + Play time -->
+    <div class="grid-col">
+       <div class="gallery-item" onclick="openLightbox(2)">
+          <div class="img-wrap" style="height: 190px;"><img src="/Images/Garden.png" alt="In the garden with him"></div>
+          <div class="caption"><span class="title">In the garden with him</span> <span class="year">- 2023</span></div>
+       </div>
+       <div class="gallery-item" onclick="openLightbox(3)">
+          <div class="img-wrap" style="height: 290px;"><img src="/Images/Play time.png" alt="Play time"></div>
+          <div class="caption"><span class="title">Play time</span> <span class="year">- 2004</span></div>
+       </div>
+    </div>
+
+    <!-- Col 3: Paradise + Nested Row (Silence and Battles) -->
+    <div class="grid-col">
+       <div class="gallery-item" onclick="openLightbox(4)">
+          <div class="img-wrap" style="height: 270px;"><img src="/Images/Paradise.png" alt="A life in paradise"></div>
+          <div class="caption"><span class="title">A life in paradise</span> <span class="year">- 2025</span></div>
+       </div>
+       
+       <!-- Nested side-by-side components below paradise -->
+       <div class="mini-row">
+          <div class="gallery-item" onclick="openLightbox(5)">
+             <div class="img-wrap" style="height: 170px;"><img src="/Images/Silence.png" alt="Silence"></div>
+             <div class="caption"><span class="title">Silence</span> <span class="year">- 2017</span></div>
+          </div>
+          <div class="gallery-item" onclick="openLightbox(6)">
+             <div class="img-wrap" style="height: 170px;"><img src="/Images/Battles.png" alt="Battles we don't see"></div>
+             <div class="caption"><span class="title">Battles we don't see</span> <span class="year">- 2023</span></div>
+          </div>
+       </div>
+    </div>
+
+    <!-- Col 4: Less Noise + Alive Again -->
+    <div class="grid-col">
+       <div class="gallery-item" onclick="openLightbox(7)">
+          <div class="img-wrap" style="height: 190px;"><img src="/Images/Less Noise.png" alt="Less noise"></div>
+          <div class="caption"><span class="title">Less noise</span> <span class="year">- 2026</span></div>
+       </div>
+       <div class="gallery-item" onclick="openLightbox(8)">
+          <div class="img-wrap" style="height: 290px;"><img src="/Images/Alive.png" alt="Alive again"></div>
+          <div class="caption"><span class="title">Alive again</span> <span class="year">- 2019</span></div>
+       </div>
+    </div>
+  </div>
 </section>
 
 <hr class="divider">
 
 <!-- TEXT SECTION -->
 <div class="text-section">
-  <h2>The language<br>of nature</h2>
+  <h2>The language of nature</h2>
   <div class="body-text">
     <p>Nature is one of the most constant things we live with, yet rarely fully notice.</p>
     <p>It doesn't ask for attention, but it always shapes how we feel.</p>
@@ -307,7 +438,27 @@
   </div>
 </div>
 
-<!-- LIGHTBOX -->
+<!-- FOUR PORTRAIT GALLERY IMAGES (AFTER TEXT SECTION) -->
+<section class="tech-gallery">
+   <div class="gallery-item" onclick="openLightbox(9)">
+      <div class="img-wrap" style="height: 380px;"><img src="/Images/Techbros.png" alt="Tech bros are weird?"></div>
+      <div class="caption"><span class="title">Tech bros are weird?</span></div>
+   </div>
+   <div class="gallery-item" onclick="openLightbox(10)">
+      <div class="img-wrap" style="height: 380px;"><img src="/Images/Yes.png" alt="Yes they are!"></div>
+      <div class="caption"><span class="title">Yes they are!</span></div>
+   </div>
+   <div class="gallery-item" onclick="openLightbox(11)">
+      <div class="img-wrap" style="height: 380px;"><img src="/Images/Just.png" alt="Just look at him, alone!"></div>
+      <div class="caption"><span class="title">Just look at him, alone!</span></div>
+   </div>
+   <div class="gallery-item" onclick="openLightbox(12)">
+      <div class="img-wrap" style="height: 380px;"><img src="/Images/Techsis.png" alt="Oh wait, tech sis are also weird!"></div>
+      <div class="caption"><span class="title">Oh wait, tech sis are also weird!</span></div>
+   </div>
+</section>
+
+<!-- LIGHTBOX CONTAINER WITH EXPANDED GLOBAL INDEX MAPPING -->
 <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Image viewer">
   <div class="lb-backdrop" id="lb-backdrop"></div>
   <button class="lb-close" id="lb-close" aria-label="Close">
@@ -335,61 +486,26 @@
       <polyline points="9 18 15 12 9 6"/>
     </svg>
   </button>
-  <p class="lb-hint">← → to navigate &nbsp;·&nbsp; ESC to close</p>
 </div>
 
 <script>
-const images = [
-  { src: "/Images/All green.png", title: "All green", year: "2024", aspect: "portrait" },
-  { src: "/Images/Garden.png", title: "In the garden with him", year: "2023", aspect: "landscape" },
-  { src: "/Images/Alive.png", title: "Alive again", year: "2019", aspect: "portrait" },
-  { src: "/Images/Nature.png", title: "Nature", year: "2020", aspect: "landscape" },
-  { src: "/Images/Silence.png", title: "Silence", year: "2017", aspect: "landscape" },
-  { src: "/Images/Battles.png", title: "Battles we don't see", year: "2023", aspect: "landscape" },
-  { src: "/Images/Less Noise.png", title: "Less noise", year: "2026", aspect: "landscape" },
-  { src: "/Images/Paradise.png", title: "A life in paradise", year: "2025", aspect: "wide" },
-  { src: "/Images/Play time.png", title: "Play time", year: "2004", aspect: "portrait" },
-  { src: "/Images/Techbros.png", title: "Tech bros are weird?", year: "", aspect: "portrait" },
-  { src: "/Images/Yes.png", title: "Yes they are!", year: "", aspect: "portrait" },
-  { src: "/Images/Just.png", title: "Just look at him, alone!", year: "", aspect: "portrait" },
-  { src: "/Images/Techsis.png", title: "Oh wait, tech sis are also weird!", year: "", aspect: "portrait" },
+// Flat array containing all images sequentially for unified Lightbox browsing 
+const lightboxImages = [
+  { src: "/Images/All green.png", title: "All green", year: "2024" },
+  { src: "/Images/Nature.png", title: "Nature", year: "2020" },
+  { src: "/Images/Garden.png", title: "In the garden with him", year: "2023" },
+  { src: "/Images/Play time.png", title: "Play time", year: "2004" },
+  { src: "/Images/Paradise.png", title: "A life in paradise", year: "2025" },
+  { src: "/Images/Silence.png", title: "Silence", year: "2017" },
+  { src: "/Images/Battles.png", title: "Battles we don't see", year: "2023" },
+  { src: "/Images/Less Noise.png", title: "Less noise", year: "2026" },
+  { src: "/Images/Alive.png", title: "Alive again", year: "2019" },
+  { src: "/Images/Techbros.png", title: "Tech bros are weird?", year: "" },
+  { src: "/Images/Yes.png", title: "Yes they are!", year: "" },
+  { src: "/Images/Just.png", title: "Just look at him, alone!", year: "" },
+  { src: "/Images/Techsis.png", title: "Oh wait, tech sis are also weird!", year: "" }
 ];
 
-// Aspect → height ratio for the img-wrap
-const aspectHeights = { portrait: "280px", landscape: "210px", wide: "220px" };
-
-// Build gallery
-const gallery = document.getElementById("gallery");
-images.forEach((img, i) => {
-  const item = document.createElement("div");
-  item.className = "gallery-item";
-  item.setAttribute("tabindex", "0");
-  item.setAttribute("role", "button");
-  item.setAttribute("aria-label", `${img.title}, ${img.year}`);
-
-  const wrap = document.createElement("div");
-  wrap.className = "img-wrap";
-  wrap.style.height = aspectHeights[img.aspect] || "220px";
-
-  const el = document.createElement("img");
-  el.src = img.src;
-  el.alt = img.title;
-  el.loading = "lazy";
-
-  const cap = document.createElement("div");
-  cap.className = "caption";
-  cap.innerHTML = `<span class="title">${img.title}</span> <span class="year">— ${img.year}</span>`;
-
-  wrap.appendChild(el);
-  item.appendChild(wrap);
-  item.appendChild(cap);
-  gallery.appendChild(item);
-
-  item.addEventListener("click", () => openLightbox(i));
-  item.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openLightbox(i); } });
-});
-
-// Lightbox logic
 let current = 0;
 const lb        = document.getElementById("lightbox");
 const lbImg     = document.getElementById("lb-img");
@@ -405,7 +521,6 @@ function openLightbox(index) {
   updateLightbox();
   lb.classList.add("open");
   document.body.style.overflow = "hidden";
-  lbClose.focus();
 }
 
 function closeLightbox() {
@@ -414,20 +529,21 @@ function closeLightbox() {
 }
 
 function updateLightbox() {
-  const img = images[current];
+  const img = lightboxImages[current];
   lbImg.style.opacity = "0";
   lbImg.src = img.src;
   lbImg.alt = img.title;
-  lbImg.onload = () => { lbImg.style.opacity = "1"; lbImg.style.transition = "opacity 0.25s"; };
-  lbTitle.textContent = `${img.title} — ${img.year}`;
-  lbCounter.textContent = `${current + 1} / ${images.length}`;
+  lbImg.onload = () => { lbImg.style.opacity = "1"; };
+  
+  lbTitle.textContent = img.year ? `${img.title} — ${img.year}` : img.title;
+  lbCounter.textContent = `${current + 1} / ${lightboxImages.length}`;
   lbPrev.disabled = current === 0;
-  lbNext.disabled = current === images.length - 1;
+  lbNext.disabled = current === lightboxImages.length - 1;
 }
 
 function go(dir) {
   const next = current + dir;
-  if (next >= 0 && next < images.length) {
+  if (next >= 0 && next < lightboxImages.length) {
     current = next;
     updateLightbox();
   }
