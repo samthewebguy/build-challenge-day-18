@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NATURE ®</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: #fff;
+    color: #000;
+    min-height: 100vh;
+  }
+
+  /* ── NAV ── */
+  nav {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 28px 40px;
+    border-bottom: 1px solid rgba(0,0,0,0.08);
+  }
+  .nav-brand {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+  }
+  .nav-brand h1 {
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    line-height: 1;
+  }
+  .nav-brand sup {
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .nav-links a {
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    text-decoration: none;
+    color: #000;
+    opacity: 0.75;
+    transition: opacity 0.2s;
+  }
+  .nav-links a:hover { opacity: 1; }
+
+  /* ── INTRO ── */
+  .intro {
+    padding: 36px 40px 44px;
+    max-width: 100%;
+    font-size: 17px;
+    line-height: 1.55;
+    color: rgba(0,0,0,0.78);
+  }
+
+  /* ── SECTION LABEL ── */
+  .section-label {
+    padding: 0 40px 20px;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: rgba(0,0,0,0.4);
+  }
+
+  /* ── MASONRY GRID ── */
+  .gallery-section {
+    padding: 0 40px 60px;
+  }
+  .masonry {
+    columns: 4;
+    column-gap: 16px;
+  }
+  @media (max-width: 1100px) { .masonry { columns: 3; } }
+  @media (max-width: 760px)  { .masonry { columns: 2; } }
+  @media (max-width: 480px)  { .masonry { columns: 1; } }
+
+  .gallery-item {
+    break-inside: avoid;
+    margin-bottom: 16px;
+    cursor: pointer;
+  }
+  .gallery-item:last-child { margin-bottom: 0; }
+
+  .img-wrap {
+    overflow: hidden;
+    background: #f0efec;
+    position: relative;
+  }
+  .img-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+                opacity 0.3s ease;
+  }
+  .gallery-item:hover .img-wrap img {
+    transform: scale(1.04);
+    opacity: 0.9;
+  }
+
+  .caption {
+    padding: 10px 0 0;
+    font-size: 15px;
+    line-height: 1.4;
+    color: #000;
+  }
+  .caption .title { font-weight: 400; }
+  .caption .year  { color: rgba(0,0,0,0.45); }
+
+  /* ── DIVIDER ── */
+  .divider {
+    border: none;
+    border-top: 1px solid rgba(0,0,0,0.12);
+    margin: 0 40px 52px;
+  }
+
+  /* ── TEXT SECTION ── */
+  .text-section {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 48px;
+    padding: 0 40px 60px;
+  }
+  .text-section h2 {
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+  .text-section .body-text {
+    font-size: 16px;
+    line-height: 1.6;
+    color: rgba(0,0,0,0.72);
+    grid-column: 2 / 4;
+  }
+  .text-section .body-text p + p { margin-top: 12px; }
+
+  /* ── LIGHTBOX ── */
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+  }
+  .lightbox.open {
+    opacity: 1;
+    pointer-events: all;
+  }
+  .lb-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.82);
+    backdrop-filter: blur(4px);
+  }
+  .lb-content {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    max-width: 90vw;
+    max-height: 90vh;
+    transform: scale(0.96) translateY(8px);
+    transition: transform 0.35s cubic-bezier(0.25,0.46,0.45,0.94);
+  }
+  .lightbox.open .lb-content {
+    transform: scale(1) translateY(0);
+  }
+  .lb-img-wrap {
+    position: relative;
+    max-width: 85vw;
+    max-height: 78vh;
+    overflow: hidden;
+  }
+  .lb-img-wrap img {
+    display: block;
+    max-width: 85vw;
+    max-height: 78vh;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+  }
+  .lb-caption {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 0 0;
+    color: #fff;
+  }
+  .lb-caption .lb-title {
+    font-size: 17px;
+    letter-spacing: 0.01em;
+  }
+  .lb-caption .lb-counter {
+    font-size: 13px;
+    color: rgba(255,255,255,0.5);
+    letter-spacing: 0.06em;
+  }
+
+  /* Close */
+  .lb-close {
+    position: fixed;
+    top: 28px;
+    right: 36px;
+    z-index: 2;
+    background: none;
+    border: none;
+    color: rgba(255,255,255,0.7);
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px;
+    transition: color 0.2s;
+  }
+  .lb-close:hover { color: #fff; }
+  .lb-close svg { width: 18px; height: 18px; }
+
+  /* Prev / Next */
+  .lb-nav {
+    position: fixed;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 2;
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: rgba(255,255,255,0.8);
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+  }
+  .lb-nav:hover { background: rgba(255,255,255,0.22); color: #fff; }
+  .lb-prev { left: 28px; }
+  .lb-next { right: 28px; }
+  .lb-nav svg { width: 18px; height: 18px; }
+  .lb-nav:disabled { opacity: 0.25; cursor: default; }
+
+  /* Keyboard hint */
+  .lb-hint {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: rgba(255,255,255,0.3);
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    z-index: 2;
+    white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-brand">
+    <h1>NATURE</h1>
+    <sup>®</sup>
+  </div>
+  <a href="#" class="nav-links">LinkedIn</a>
+  <a href="#" class="nav-links">Instagram</a>
+  <a href="#" class="nav-links">Email</a>
+</nav>
+
+<!-- INTRO -->
+<p class="intro">
+  Nature is one of the most immediate and noticeable experiences of life. It does not require translation and evokes instinctive feelings. From forests to rivers, skies to valleys, nature shapes how we experience the world around us. It speaks through light, weather, sound, and silence. With a quiet presence, nature reminds us of beauty, balance, and stillness — where everything just exists as it is.
+</p>
+
+<!-- SECTION LABEL -->
+<p class="section-label">Selected Works</p>
+
+<!-- GALLERY SECTION 1 -->
+<section class="gallery-section">
+  <div class="masonry" id="gallery"></div>
+</section>
+
+<hr class="divider">
+
+<!-- TEXT SECTION -->
+<div class="text-section">
+  <h2>The language<br>of nature</h2>
+  <div class="body-text">
+    <p>Nature is one of the most constant things we live with, yet rarely fully notice.</p>
+    <p>It doesn't ask for attention, but it always shapes how we feel.</p>
+    <p>Even in silence, there is movement — wind, light, growth, change.</p>
+    <p>It reminds us that nothing stays the same, and that there is rhythm in everything around us.</p>
+    <p>In a world that moves fast, nature quietly brings us back to stillness.</p>
+  </div>
+</div>
+
+<!-- LIGHTBOX -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Image viewer">
+  <div class="lb-backdrop" id="lb-backdrop"></div>
+  <button class="lb-close" id="lb-close" aria-label="Close">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+      <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+    </svg>
+    Close
+  </button>
+  <button class="lb-nav lb-prev" id="lb-prev" aria-label="Previous image">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+      <polyline points="15 18 9 12 15 6"/>
+    </svg>
+  </button>
+  <div class="lb-content">
+    <div class="lb-img-wrap">
+      <img id="lb-img" src="" alt="">
+    </div>
+    <div class="lb-caption">
+      <span class="lb-title" id="lb-title"></span>
+      <span class="lb-counter" id="lb-counter"></span>
+    </div>
+  </div>
+  <button class="lb-nav lb-next" id="lb-next" aria-label="Next image">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+      <polyline points="9 18 15 12 9 6"/>
+    </svg>
+  </button>
+  <p class="lb-hint">← → to navigate &nbsp;·&nbsp; ESC to close</p>
+</div>
+
+<script>
+const images = [
+  { src: "/Images/All green.png", title: "All green", year: "2024", aspect: "portrait" },
+  { src: "/Images/Garden.png", title: "In the garden with him", year: "2023", aspect: "landscape" },
+  { src: "/Images/Alive.png", title: "Alive again", year: "2019", aspect: "portrait" },
+  { src: "/Images/Nature.png", title: "Nature", year: "2020", aspect: "landscape" },
+  { src: "/Images/Silence.png", title: "Silence", year: "2017", aspect: "landscape" },
+  { src: "/Images/Battles.png", title: "Battles we don't see", year: "2023", aspect: "landscape" },
+  { src: "/Images/Less Noise.png", title: "Less noise", year: "2026", aspect: "landscape" },
+  { src: "/Images/Paradise.png", title: "A life in paradise", year: "2025", aspect: "wide" },
+  { src: "/Images/Play time.png", title: "Play time", year: "2004", aspect: "portrait" },
+  { src: "/Images/Techbros.png", title: "Tech bros are weird?", year: "", aspect: "portrait" },
+  { src: "/Images/Yes.png", title: "Yes they are!", year: "", aspect: "portrait" },
+  { src: "/Images/Just.png", title: "Just look at him, alone!", year: "", aspect: "portrait" },
+  { src: "/Images/Techsis.png", title: "Oh wait, tech sis are also weird!", year: "", aspect: "portrait" },
+];
+
+// Aspect → height ratio for the img-wrap
+const aspectHeights = { portrait: "280px", landscape: "210px", wide: "220px" };
+
+// Build gallery
+const gallery = document.getElementById("gallery");
+images.forEach((img, i) => {
+  const item = document.createElement("div");
+  item.className = "gallery-item";
+  item.setAttribute("tabindex", "0");
+  item.setAttribute("role", "button");
+  item.setAttribute("aria-label", `${img.title}, ${img.year}`);
+
+  const wrap = document.createElement("div");
+  wrap.className = "img-wrap";
+  wrap.style.height = aspectHeights[img.aspect] || "220px";
+
+  const el = document.createElement("img");
+  el.src = img.src;
+  el.alt = img.title;
+  el.loading = "lazy";
+
+  const cap = document.createElement("div");
+  cap.className = "caption";
+  cap.innerHTML = `<span class="title">${img.title}</span> <span class="year">— ${img.year}</span>`;
+
+  wrap.appendChild(el);
+  item.appendChild(wrap);
+  item.appendChild(cap);
+  gallery.appendChild(item);
+
+  item.addEventListener("click", () => openLightbox(i));
+  item.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openLightbox(i); } });
+});
+
+// Lightbox logic
+let current = 0;
+const lb        = document.getElementById("lightbox");
+const lbImg     = document.getElementById("lb-img");
+const lbTitle   = document.getElementById("lb-title");
+const lbCounter = document.getElementById("lb-counter");
+const lbClose   = document.getElementById("lb-close");
+const lbBackdrop= document.getElementById("lb-backdrop");
+const lbPrev    = document.getElementById("lb-prev");
+const lbNext    = document.getElementById("lb-next");
+
+function openLightbox(index) {
+  current = index;
+  updateLightbox();
+  lb.classList.add("open");
+  document.body.style.overflow = "hidden";
+  lbClose.focus();
+}
+
+function closeLightbox() {
+  lb.classList.remove("open");
+  document.body.style.overflow = "";
+}
+
+function updateLightbox() {
+  const img = images[current];
+  lbImg.style.opacity = "0";
+  lbImg.src = img.src;
+  lbImg.alt = img.title;
+  lbImg.onload = () => { lbImg.style.opacity = "1"; lbImg.style.transition = "opacity 0.25s"; };
+  lbTitle.textContent = `${img.title} — ${img.year}`;
+  lbCounter.textContent = `${current + 1} / ${images.length}`;
+  lbPrev.disabled = current === 0;
+  lbNext.disabled = current === images.length - 1;
+}
+
+function go(dir) {
+  const next = current + dir;
+  if (next >= 0 && next < images.length) {
+    current = next;
+    updateLightbox();
+  }
+}
+
+lbClose.addEventListener("click", closeLightbox);
+lbBackdrop.addEventListener("click", closeLightbox);
+lbPrev.addEventListener("click", () => go(-1));
+lbNext.addEventListener("click", () => go(1));
+
+document.addEventListener("keydown", e => {
+  if (!lb.classList.contains("open")) return;
+  if (e.key === "Escape")      closeLightbox();
+  if (e.key === "ArrowLeft")   go(-1);
+  if (e.key === "ArrowRight")  go(1);
+});
+</script>
+</body>
+</html>
